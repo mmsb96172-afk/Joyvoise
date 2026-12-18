@@ -11,7 +11,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.27.4'
           channel: 'stable'
       - name: Create base project and inject our code
         run: |
@@ -21,6 +21,8 @@ jobs:
           cp pubspec.yaml /tmp/base/pubspec.yaml
           cd /tmp/base
           flutter pub get
+      - name: Upgrade Gradle wrapper
+        run: cd /tmp/base/android && ./gradlew wrapper --gradle-version 8.10.2
       - name: Build APK
         run: cd /tmp/base && flutter build apk --release --target-platform android-arm64
       - name: Upload APK
