@@ -13,13 +13,19 @@ jobs:
         with:
           flutter-version: '3.24.0'
           channel: 'stable'
-      - name: Get dependencies
-        run: flutter pub get
+      - name: Create base project and inject our code
+        run: |
+          flutter create --org com.joyvoice --project-name joyvoice --platforms android /tmp/base
+          cp -r lib/. /tmp/base/lib/
+          cp -r android/app/src/main/. /tmp/base/android/app/src/main/
+          cp pubspec.yaml /tmp/base/pubspec.yaml
+          cd /tmp/base
+          flutter pub get
       - name: Build APK
-        run: flutter build apk --release --target-platform android-arm64
+        run: cd /tmp/base && flutter build apk --release --target-platform android-arm64
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: joyvoice-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: /tmp/base/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
